@@ -1,0 +1,563 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexMoto — Bike Detail View</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'royal-aubergine': '#171020',
+        'deep-purple': '#281638',
+        'champagne-gold': '#B99549',
+        'warm-ivory': '#E9E1D5',
+        'primary': '#B99549',
+        'on-primary': '#171020',
+        'primary-container': '#402D00',
+        'on-primary-container': '#FFDEA1',
+        'secondary': '#D7BDE9',
+        'on-secondary': '#251335',
+        'secondary-container': '#3B284B',
+        'on-secondary-container': '#F1DAFF',
+        'tertiary': '#95AAE1',
+        'on-tertiary': '#001945',
+        'surface': '#171020',
+        'on-surface': '#E9E1D5',
+        'surface-container-low': '#201829',
+        'surface-container': '#281638',
+        'surface-container-high': '#352D3F',
+        'surface-container-highest': '#3B284B',
+        'on-surface-variant': '#CEC2D9',
+        'outline': '#7D7387',
+        'outline-variant': '#4C4356',
+        'error': '#FFB4AB',
+        'on-error': '#410002',
+        'success': '#7CD992',
+        'on-success': '#0A2E14',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../landing-page/LandingPage.html" class="flex items-center gap-gutter-sm group">
+            <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">two_wheeler</span>
+            </span>
+            <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ApexMoto</span>
+          </a>
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-sm">
+            <a href="../landing-page/LandingPage.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Overview</a>
+            <a href="../bike-explorer/BikeExplorer.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Bike Explorer</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">AWS us-east-1 · 18ms</span>
+          </div>
+          <!-- COMPONENT: button-with-icon -->
+          <a href="../bike-explorer/BikeExplorer.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Open Explorer</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Contextual Back Bar + Quick Model Switcher -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+        <a href="../bike-explorer/BikeExplorer.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change self-start">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-lg">Back to Bike Explorer</span>
+        </a>
+
+        <div id="model-switcher" class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Switch motorcycle">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Hero Showcase -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-lg p-gutter-sm">
+          <img id="detail-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCV0uSW1XV1IgoBftpsLp5W1j8ABsJR2bPmvc1u_IoBe6oeuy4fjGK-UwcnSoZ0LptgsJWQRMi32pH4PJQ6OT-nvvrlSAjRwgn-esl2xx5SIA9Qym2DOWITIlp6o1bOGxk8vg-7ZfiJzlhFe3T-9IKxoPdCNLfdi-VHS58LnLYG4VVwWK_d0gW5xkz0wxOaF0peftK_AkAEL4pfz2dpi0bPRRcyjHo3fBUchpLCvhDH-b_WFs4xZUaCkA" alt="Ducati Panigale V4 R" class="w-full aspect-[4/3] object-cover rounded-md">
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-1 rounded-full bg-primary-container">
+              <span id="detail-tag" class="font-mono text-mono-sm text-on-primary-container" data-design-text-token="mono-sm">998CC · 90° V4</span>
+            </div>
+            <h1 id="detail-name" class="font-headline text-display-md-mobile lg:text-display-md text-on-surface text-balance" data-design-text-token="display-md">Ducati Panigale V4 R</h1>
+            <p id="detail-summary" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              WSBK homologation Desmosedici Stradale R engine spinning to 16,500 rpm with dry clutch and carbon biplane aero.
+            </p>
+          </div>
+
+          <!-- 4 Primary Telemetry Metrics -->
+          <div class="grid grid-cols-2 gap-gutter-md bg-surface-container border border-outline-variant rounded-md p-gutter-lg">
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Peak Power</p>
+              <p id="detail-hp" class="font-mono text-mono-lg text-primary tabular-nums" data-design-text-token="mono-lg">240.5 hp</p>
+            </div>
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Peak Torque</p>
+              <p id="detail-torque" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">111.3 Nm</p>
+            </div>
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Weight</p>
+              <p id="detail-weight" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">172 kg</p>
+            </div>
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Power / Weight</p>
+              <p id="detail-ratio" class="font-mono text-mono-lg text-primary tabular-nums" data-design-text-token="mono-lg">1.40 hp/kg</p>
+            </div>
+          </div>
+
+          <!-- MSRP & Action Row -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Base MSRP (USD)</p>
+              <p id="detail-price" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">$45,495</p>
+            </div>
+            <!-- COMPONENT: button-primary -->
+            <a href="../bike-explorer/BikeExplorer.html#compare-tray" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">compare_arrows</span>
+              <span data-design-text-token="label-lg">Compare in Explorer</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dyno Power & Torque Curve -->
+      <section aria-label="Dyno Telemetry Curve" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Dyno Power &amp; Torque Delivery</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Simulated crankshaft output curve across the rev range (4,000 – 16,000 rpm).</p>
+          </div>
+          <div class="flex items-center gap-gutter-lg">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-primary" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Horsepower (hp)</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-secondary" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Torque (Nm)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full overflow-hidden">
+          <svg id="dyno-svg" viewBox="0 0 900 240" class="w-full h-auto" role="img" aria-label="Dyno curve showing horsepower and torque across RPM">
+            <line x1="60" y1="20" x2="60" y2="200" stroke="#4C4356" stroke-width="1"></line>
+            <line x1="60" y1="200" x2="870" y2="200" stroke="#4C4356" stroke-width="1"></line>
+            <line x1="60" y1="140" x2="870" y2="140" stroke="#4C4356" stroke-width="1" stroke-dasharray="4 4"></line>
+            <line x1="60" y1="80" x2="870" y2="80" stroke="#4C4356" stroke-width="1" stroke-dasharray="4 4"></line>
+            <text x="50" y="204" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">0</text>
+            <text x="50" y="144" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">110</text>
+            <text x="50" y="84" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">220</text>
+            <text x="50" y="26" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">330</text>
+            <text x="60" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">4k rpm</text>
+            <text x="262" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">7k rpm</text>
+            <text x="465" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">10k rpm</text>
+            <text x="667" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">13k rpm</text>
+            <text x="870" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">16k rpm</text>
+            <g id="dyno-paths"></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Structured Specification Cards -->
+      <section aria-label="Full Technical Specifications" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-sm text-primary" aria-hidden="true">settings</span>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Engine &amp; Drivetrain</h3>
+          </div>
+          <dl id="spec-engine" class="flex flex-col gap-gutter-sm divide-y divide-outline-variant"></dl>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-sm text-primary" aria-hidden="true">tire_repair</span>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Chassis &amp; Brakes</h3>
+          </div>
+          <dl id="spec-chassis" class="flex flex-col gap-gutter-sm divide-y divide-outline-variant"></dl>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-sm text-primary" aria-hidden="true">memory</span>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Electronics &amp; Aero</h3>
+          </div>
+          <dl id="spec-electronics" class="flex flex-col gap-gutter-sm divide-y divide-outline-variant"></dl>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-low">
+      <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+          ApexMoto · Software Architecture Project · Hosted on AWS
+        </p>
+        <div class="flex items-center gap-gutter-lg">
+          <a href="../landing-page/LandingPage.html" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Overview</a>
+          <a href="../bike-explorer/BikeExplorer.html" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Bike Explorer</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="4f3a91c5dce0e7d8===../../images/bike_ducati_v4r.jpg|||9c446004d2bf4963===../../images/bike_bmw_m1000rr.jpg|||e5591e8f3502d735===../../images/bike_aprilia_rsv4.jpg|||16c6b060bf5228c4===../../images/bike_kawasaki_h2r.jpg|||dd86a864c5c303ef===../../images/bike_yamaha_r1m.jpg|||131aede86533ce50===../../images/bike_mv_agusta.jpg">
+    const BIKES = [
+      {
+        id: 'ducati-v4r',
+        name: 'Ducati Panigale V4 R',
+        arch: '90° V4',
+        cc: 998,
+        hp: 240.5,
+        torque: 111.3,
+        weight: 172,
+        topSpeed: 318,
+        price: 45495,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCV0uSW1XV1IgoBftpsLp5W1j8ABsJR2bPmvc1u_IoBe6oeuy4fjGK-UwcnSoZ0LptgsJWQRMi32pH4PJQ6OT-nvvrlSAjRwgn-esl2xx5SIA9Qym2DOWITIlp6o1bOGxk8vg-7ZfiJzlhFe3T-9IKxoPdCNLfdi-VHS58LnLYG4VVwWK_d0gW5xkz0wxOaF0peftK_AkAEL4pfz2dpi0bPRRcyjHo3fBUchpLCvhDH-b_WFs4xZUaCkA',
+        summary: 'WSBK homologation Desmosedici Stradale R engine spinning to 16,500 rpm with dry clutch and carbon biplane aero.',
+        dynoHp: [65, 115, 168, 218, 240.5],
+        dynoTq: [78, 96, 108, 111.3, 102],
+        engine: [
+          ['Configuration', '998cc 90° V4'],
+          ['Redline', '16,500 rpm (6th)'],
+          ['Clutch', 'Dry multi-plate slipper'],
+          ['Exhaust', 'Akrapovic full titanium']
+        ],
+        chassis: [
+          ['Frame', 'Aluminum Front Frame'],
+          ['Suspension', 'Ohlins NPX 25/30 & TTX36'],
+          ['Front Brakes', 'Brembo Stylema R 330mm'],
+          ['Dry Weight', '172.0 kg']
+        ],
+        electronics: [
+          ['IMU', '6-Axis Bosch Cornering'],
+          ['Rider Modes', 'Full, High, Medium, Low'],
+          ['Aero', 'Carbon biplane winglets'],
+          ['Top Speed', '318 km/h']
+        ]
+      },
+      {
+        id: 'bmw-m1000rr',
+        name: 'BMW M 1000 RR',
+        arch: 'Inline-4',
+        cc: 999,
+        hp: 212.0,
+        torque: 113.0,
+        weight: 170,
+        topSpeed: 314,
+        price: 33345,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrBPDdqfYEFxwdrfws4AdCAHqmE5zSTumjzwfNZAt7bdcajtc01k0f2Og3inAUaf12C9xV1mMpmV4DX6DprzRV2i7rrcozZ7w5kJ8PZKDrfvLii6hXs4-lUgOIRYxuZlMsOdJzVvT3yCvchan6P2Z7cl_1cam7hzbBTXI1YTCeFaMM46EVIAszxKbntAxehKW2KVVgKr0xr6gGF6eTjY_WyFPbjHPtxoh53DfjVTeRhm8AtPB7S-o-nPGORl',
+        summary: 'ShiftCam variable intake timing paired with M carbon wheels, M aero winglets, and titanium Akrapovic exhaust.',
+        dynoHp: [62, 110, 162, 206, 212],
+        dynoTq: [82, 98, 113, 109, 96],
+        engine: [
+          ['Configuration', '999cc ShiftCam Inline-4'],
+          ['Redline', '15,100 rpm'],
+          ['Valves', 'Titanium hollow-stem'],
+          ['Exhaust', 'Titanium Akrapovic']
+        ],
+        chassis: [
+          ['Frame', 'Aluminum Bridge Frame'],
+          ['Wheels', 'M Carbon Fiber'],
+          ['Front Brakes', 'M Calipers 320mm'],
+          ['Dry Weight', '170.0 kg']
+        ],
+        electronics: [
+          ['Telemetry', 'M GPS Laptrigger ready'],
+          ['Launch Control', 'Pro Pit-Lane Limiter'],
+          ['Aero', '22.6 kg downforce @ 300'],
+          ['Top Speed', '314 km/h']
+        ]
+      },
+      {
+        id: 'aprilia-rsv4',
+        name: 'Aprilia RSV4 Factory',
+        arch: '65° V4',
+        cc: 1099,
+        hp: 217.0,
+        torque: 125.0,
+        weight: 179,
+        topSpeed: 305,
+        price: 25999,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCum5B9USQdqmNg6YDdTsLCgTc08QzZp6XcSYNBi9f5sISPo8kMozafxutGAok_MiF0AaG6lMb2F5wefpuqDlfUmkXJIH5tqQWV7qmcYL5OI45xZVt7dliTGg3etNrNkxBxfFP4yeYgZojDylcIpAanKRyhF145BbX9d3xT9QS0SOd-3IF1eL_ds0urT85RH6-bX_mN2bhVZt0qHPIKGN8QflqxOvEvTI8tDUOMqB70jwk-SLzUm0RWKUUsSQ',
+        summary: '65-degree V4 chassis benchmark with Ohlins Smart EC 2.0 semi-active suspension and integrated double-wall fairings.',
+        dynoHp: [68, 122, 174, 217, 208],
+        dynoTq: [92, 112, 125, 118, 101],
+        engine: [
+          ['Configuration', '1,099cc 65° V4'],
+          ['Redline', '13,600 rpm'],
+          ['Throttle', 'Ride-by-wire 48mm'],
+          ['Quickshifter', 'Up & down blipper']
+        ],
+        chassis: [
+          ['Frame', 'Dual-beam aluminum'],
+          ['Suspension', 'Ohlins Smart EC 2.0'],
+          ['Front Brakes', 'Brembo Stylema 330mm'],
+          ['Dry Weight', '179.0 kg']
+        ],
+        electronics: [
+          ['Suite', 'APRC 6-Axis IMU'],
+          ['Cornering ABS', '3-map Bosch 9.1 MP'],
+          ['Aero', 'Double-wall integrated'],
+          ['Top Speed', '305 km/h']
+        ]
+      },
+      {
+        id: 'kawasaki-h2r',
+        name: 'Kawasaki Ninja H2R',
+        arch: 'Supercharged',
+        cc: 998,
+        hp: 310.0,
+        torque: 165.0,
+        weight: 216,
+        topSpeed: 380,
+        price: 58100,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrD_oJHxTODFYyGpADZdgqHKl5evsGo6IasrTIpBDMspb2ZdRzkGM8sBBrlv1dobuKj_V-DFW3qxkVE26oEK3LevJEAh9wqEJgu6H2UCOhjmbNiWhxxdytxDWMkEB3eUqmrMvr4at-X5asuNBgv5vowQ9O9J4Qj3sLl--RUHNhcA85NgNfdeDgnJw7C1anwZr0oUmDVH6KfqHElp8cTwFZ6dr5MPRSa9JEE0IBEoVNo40P4EaUQeRvRIpiMq',
+        summary: 'Track-only centrifugal supercharged hypersport producing 310 hp with ram-air and exposed tubular trellis frame.',
+        dynoHp: [95, 168, 248, 310, 298],
+        dynoTq: [118, 146, 165, 152, 134],
+        engine: [
+          ['Configuration', '998cc Supercharged I-4'],
+          ['Induction', 'Centrifugal impeller'],
+          ['Gearbox', '6-speed dog-ring'],
+          ['Exhaust', 'Titanium straight-pipe']
+        ],
+        chassis: [
+          ['Frame', 'High-tensile steel trellis'],
+          ['Swingarm', 'Single-sided aluminum'],
+          ['Front Brakes', 'Brembo Stylema 330mm'],
+          ['Curb Weight', '216.0 kg']
+        ],
+        electronics: [
+          ['IMU', 'Bosch 6-Axis KTRC'],
+          ['Launch Control', 'KLCM 3-mode'],
+          ['Aero', 'Upper & lower CFRP wings'],
+          ['Top Speed', '380 km/h']
+        ]
+      },
+      {
+        id: 'yamaha-r1m',
+        name: 'Yamaha YZF-R1M',
+        arch: 'CP4 Inline-4',
+        cc: 998,
+        hp: 200.0,
+        torque: 113.3,
+        weight: 176,
+        topSpeed: 299,
+        price: 27399,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDZwEhwcdRF5mE87tab2VRL52tN19JnPBF6BWftQAwSIvHE4W3z2_1foY9go2lxOZxfbMA-KJwXqDbrrmf5gV7uCTD0n_qtopqm8wL-jav59zFuYIPrbL6AgV5NadL5clM9UnmgfzgxXpUQmYLCFgAWm2iDAGv9ubqvK7h6jskeMLfGODC7EoRpH-uVzbhy6XkC632YDpY-noOwxyPrX6rWyjtDY-AozkcouL4WbmKK8g2q7rCWo3TbmMM',
+        summary: 'Crossplane crankshaft CP4 inline-four delivering linear rear-wheel traction with carbon bodywork and Ohlins ERS.',
+        dynoHp: [60, 108, 156, 200, 192],
+        dynoTq: [80, 99, 113.3, 105, 91],
+        engine: [
+          ['Configuration', '998cc Crossplane I-4'],
+          ['Redline', '14,000 rpm'],
+          ['Crankshaft', '270-180-90-180°'],
+          ['Exhaust', 'Titanium 4-into-2-into-1']
+        ],
+        chassis: [
+          ['Frame', 'Aluminum Deltabox'],
+          ['Suspension', 'Ohlins ERS NPX Gas'],
+          ['Bodywork', 'Carbon fiber fairing'],
+          ['Dry Weight', '176.0 kg']
+        ],
+        electronics: [
+          ['Telemetry', 'CCU GPS Data Logger'],
+          ['Slide Control', 'YRC 6-Axis IMU'],
+          ['Braking', 'Brake Control (BC)'],
+          ['Top Speed', '299 km/h (limited)']
+        ]
+      },
+      {
+        id: 'mv-f3-rr',
+        name: 'MV Agusta F3 RR',
+        arch: 'Inline-3',
+        cc: 798,
+        hp: 155.0,
+        torque: 88.0,
+        weight: 165,
+        topSpeed: 269,
+        price: 25500,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCXNrBZLPdohnk4pMRaUwdq2TBXksS_6erMvq7Cy-kp2TvS3QCp5prIrXV4B7eV0Hrl02QLGwYNAbMGKHZid2YSr4AAXHri2i_GI4zblZnkX6qyszgc-Yl78O4Iy8VsT0BwRAfk9tXzTg0J8fy2nHltEm3SCMZfvtcGRvelQOKb4nGFSpIEuWer2F_WugvNX8TAnCsB-i7NB4H5psgQb4zG4Hd3151PFOz3tpDwUOXmL1JXrqMqGhWwUw',
+        summary: 'Counter-rotating crankshaft triple engineered for razor-sharp mid-corner agility and forged aluminum wheels.',
+        dynoHp: [48, 86, 124, 155, 148],
+        dynoTq: [62, 78, 88, 84, 72],
+        engine: [
+          ['Configuration', '798cc Inline-3'],
+          ['Crankshaft', 'Counter-rotating'],
+          ['Redline', '13,250 rpm'],
+          ['Exhaust', 'Akrapovic triple-exit']
+        ],
+        chassis: [
+          ['Frame', 'ALS Steel Trellis'],
+          ['Suspension', 'Marzocchi & Sachs'],
+          ['Front Brakes', 'Brembo Stylema 320mm'],
+          ['Dry Weight', '165.0 kg (kit)']
+        ],
+        electronics: [
+          ['IMU', 'Continental 6-Axis'],
+          ['Display', '5.5" TFT with GPS'],
+          ['Aero', 'Carbon side winglets'],
+          ['Top Speed', '269 km/h']
+        ]
+      }
+    ];
+
+    let activeId = 'ducati-v4r';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('bike') && BIKES.some(b => b.id === params.get('bike'))) {
+        activeId = params.get('bike');
+      }
+    } catch (e) {}
+
+    function renderSpecList(elId, rows) {
+      document.getElementById(elId).innerHTML = rows.map(([k, v]) => `
+        <div class="pt-gutter-sm first:pt-0 flex items-center justify-between gap-gutter-sm">
+          <dt class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">${k}</dt>
+          <dd class="font-mono text-mono-sm text-on-surface text-right tabular-nums" data-design-text-token="mono-sm">${v}</dd>
+        </div>
+      `).join('');
+    }
+
+    function renderDyno(bike) {
+      const xs = [60, 262, 465, 667, 870];
+      const toY = val => 200 - (val / 330) * 180;
+      const hpPoints = bike.dynoHp.map((v, i) => `${xs[i]},${toY(v).toFixed(1)}`).join(' ');
+      const tqPoints = bike.dynoTq.map((v, i) => `${xs[i]},${toY(v).toFixed(1)}`).join(' ');
+
+      document.getElementById('dyno-paths').innerHTML = `
+        <polyline fill="none" stroke="#B99549" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${hpPoints}" />
+        <polyline fill="none" stroke="#D7BDE9" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" points="${tqPoints}" />
+        ${bike.dynoHp.map((v, i) => `<circle cx="${xs[i]}" cy="${toY(v).toFixed(1)}" r="4.5" fill="#B99549" stroke="#171020" stroke-width="2" />`).join('')}
+        ${bike.dynoTq.map((v, i) => `<circle cx="${xs[i]}" cy="${toY(v).toFixed(1)}" r="4" fill="#D7BDE9" stroke="#171020" stroke-width="2" />`).join('')}
+      `;
+    }
+
+    function renderBike(id) {
+      activeId = id;
+      const b = BIKES.find(x => x.id === id) || BIKES[0];
+
+      document.getElementById('detail-img').src = b.image;
+      document.getElementById('detail-img').alt = b.name;
+      document.getElementById('detail-tag').textContent = `${b.cc}CC · ${b.arch.toUpperCase()}`;
+      document.getElementById('detail-name').textContent = b.name;
+      document.getElementById('detail-summary').textContent = b.summary;
+      document.getElementById('detail-hp').textContent = `${b.hp.toFixed(1)} hp`;
+      document.getElementById('detail-torque').textContent = `${b.torque.toFixed(1)} Nm`;
+      document.getElementById('detail-weight').textContent = `${b.weight} kg`;
+      document.getElementById('detail-ratio').textContent = `${(b.hp / b.weight).toFixed(2)} hp/kg`;
+      document.getElementById('detail-price').textContent = `$${b.price.toLocaleString()}`;
+
+      renderDyno(b);
+      renderSpecList('spec-engine', b.engine);
+      renderSpecList('spec-chassis', b.chassis);
+      renderSpecList('spec-electronics', b.electronics);
+
+      document.getElementById('model-switcher').innerHTML = BIKES.map(item => {
+        const active = item.id === activeId;
+        return `
+          <button
+            type="button"
+            onclick="selectBike('${item.id}')"
+            aria-pressed="${active ? 'true' : 'false'}"
+            class="px-gutter-md py-1.5 rounded-full font-label text-label-md transition-colors duration-state-change ${active ? 'bg-primary text-on-primary' : 'bg-surface-container border border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface'}"
+          >
+            <span data-design-text-token="label-md">${item.name.replace('Ducati ', '').replace('Kawasaki ', '').replace('Aprilia ', '').replace('Yamaha ', '').replace('MV Agusta ', '').replace('BMW ', '')}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectBike = renderBike;
+    renderBike(activeId);
+  </script>
+
+
+</body></html>

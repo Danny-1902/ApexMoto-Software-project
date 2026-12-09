@@ -1,0 +1,805 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexMoto — Bike Explorer &amp; Telemetry EDA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'royal-aubergine': '#171020',
+        'deep-purple': '#281638',
+        'champagne-gold': '#B99549',
+        'warm-ivory': '#E9E1D5',
+        'primary': '#B99549',
+        'on-primary': '#171020',
+        'primary-container': '#402D00',
+        'on-primary-container': '#FFDEA1',
+        'secondary': '#D7BDE9',
+        'on-secondary': '#251335',
+        'secondary-container': '#3B284B',
+        'on-secondary-container': '#F1DAFF',
+        'tertiary': '#95AAE1',
+        'on-tertiary': '#001945',
+        'surface': '#171020',
+        'on-surface': '#E9E1D5',
+        'surface-container-low': '#201829',
+        'surface-container': '#281638',
+        'surface-container-high': '#352D3F',
+        'surface-container-highest': '#3B284B',
+        'on-surface-variant': '#CEC2D9',
+        'outline': '#7D7387',
+        'outline-variant': '#4C4356',
+        'error': '#FFB4AB',
+        'on-error': '#410002',
+        'success': '#7CD992',
+        'on-success': '#0A2E14',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../landing-page/LandingPage.html" class="flex items-center gap-gutter-sm group">
+            <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">two_wheeler</span>
+            </span>
+            <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ApexMoto</span>
+          </a>
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-sm">
+            <a href="../landing-page/LandingPage.html" class="px-gutter-md py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Overview</a>
+            <a href="../bike-explorer/BikeExplorer.html" aria-current="page" class="px-gutter-md py-2 rounded bg-surface-container text-primary font-label text-label-lg transition-colors duration-state-change" data-design-text-token="label-lg">Bike Explorer</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">AWS us-east-1 · 18ms</span>
+          </div>
+          <!-- COMPONENT: button-with-icon -->
+          <a href="#compare-tray" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">compare_arrows</span>
+            <span id="header-compare-label" data-design-text-token="label-lg">Compare (2)</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Explorer Content -->
+    <main class="flex-1 max-w-[1280px] w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Page Header + Filter Toolbar -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-display-md-mobile lg:text-display-md text-on-surface" data-design-text-token="display-md">Superbike Data Explorer</h1>
+            <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">
+              Interactive exploratory data analysis, engine filtering, and side-by-side telemetry comparison.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-md">
+            <span id="result-count" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Showing 6 of 6 bikes</span>
+            <button id="reset-filters-btn" type="button" class="px-gutter-md py-1.5 rounded bg-surface-container border border-outline-variant font-label text-label-md text-on-surface-variant hover:text-on-surface hover:border-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Reset Filters</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search + Architecture Filter Chips -->
+        <div class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+          <div class="relative flex-1 max-w-md">
+            <span class="material-symbols-outlined text-body-lg text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="bike-search" type="text" placeholder="Search make, model, or engine..." aria-label="Search motorcycles" class="w-full pl-10 pr-4 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:border-primary focus:ring-0">
+          </div>
+
+          <div id="arch-chips" class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter by engine architecture">
+            <button type="button" data-arch="All" data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">All Architectures</span>
+            </button>
+            <button type="button" data-arch="V4" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">V4</span>
+            </button>
+            <button type="button" data-arch="Inline-4" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Inline-4</span>
+            </button>
+            <button type="button" data-arch="Inline-3" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Inline-3</span>
+            </button>
+            <button type="button" data-arch="Supercharged" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Supercharged</span>
+            </button>
+            <button id="power-toggle" type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" aria-pressed="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-md">210+ hp</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exploratory Data Analysis (EDA) Charts Row -->
+      <section aria-label="Exploratory Data Analysis Charts" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Chart 1: Power vs Weight Scatter -->
+        <div class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Power-to-Weight Envelope</h2>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dry/Curb weight (kg) plotted against peak output (hp). Click any point to inspect.</p>
+            </div>
+            <span id="scatter-hover-readout" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Hover a point</span>
+          </div>
+          <div class="w-full overflow-hidden">
+            <svg id="scatter-svg" viewBox="0 0 600 240" class="w-full h-auto" role="img" aria-label="Scatter plot of motorcycle weight versus horsepower">
+              <!-- Grid lines -->
+              <line x1="56" y1="20" x2="56" y2="200" stroke="#4C4356" stroke-width="1"></line>
+              <line x1="56" y1="200" x2="580" y2="200" stroke="#4C4356" stroke-width="1"></line>
+              <line x1="56" y1="140" x2="580" y2="140" stroke="#4C4356" stroke-width="1" stroke-dasharray="4 4"></line>
+              <line x1="56" y1="80" x2="580" y2="80" stroke="#4C4356" stroke-width="1" stroke-dasharray="4 4"></line>
+              <!-- Y Axis Labels -->
+              <text x="46" y="204" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">140 hp</text>
+              <text x="46" y="144" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">200 hp</text>
+              <text x="46" y="84" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">260 hp</text>
+              <text x="46" y="26" text-anchor="end" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">320 hp</text>
+              <!-- X Axis Labels -->
+              <text x="76" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">165 kg</text>
+              <text x="236" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">180 kg</text>
+              <text x="396" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">200 kg</text>
+              <text x="556" y="222" text-anchor="middle" fill="#CEC2D9" font-family="Spline Sans Mono" font-size="11">220 kg</text>
+              <!-- Dynamic Plot Points injected via JS -->
+              <g id="scatter-points"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Chart 2: Architecture Power & Torque Comparison -->
+        <div class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Output by Architecture</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Average peak horsepower and torque across filtered engine layouts.</p>
+          </div>
+
+          <div id="arch-bars" class="flex flex-col gap-gutter-md">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <div class="flex items-center gap-gutter-lg pt-gutter-sm border-t border-outline-variant">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-primary" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Peak Power (hp)</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-3 h-3 rounded-sm bg-secondary" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Torque (Nm)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Bike Catalog Grid -->
+      <section aria-label="Interactive Motorcycle Catalog" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Catalog &amp; Quick Compare</h2>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Pin up to 3 bikes for side-by-side comparison below.</p>
+        </div>
+
+        <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Cards populated by JS -->
+        </div>
+      </section>
+
+      <!-- Side-by-Side Comparison Tray -->
+      <section id="compare-tray" aria-label="Side-by-Side Comparison" class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Side-by-Side Comparison</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Direct spec delta across your pinned machines.</p>
+          </div>
+          <div id="compare-pills" class="flex flex-wrap items-center gap-gutter-sm">
+            <!-- Input chips populated by JS -->
+          </div>
+        </div>
+
+        <div id="compare-cards" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <!-- Comparison columns populated by JS -->
+        </div>
+      </section>
+
+      <!-- Sortable Full Telemetry Table -->
+      <section aria-label="Full Telemetry Table" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Telemetry Specification Table</h2>
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Click column headers to sort</span>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <!-- COMPONENT: table-interactive -->
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">
+                    <button type="button" data-sort="name" class="sort-btn inline-flex items-center gap-1 hover:text-primary">
+                      <span data-design-text-token="label-md">Model</span>
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">unfold_more</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">
+                    <span data-design-text-token="label-md">Architecture</span>
+                  </th>
+                  <th scope="col" aria-sort="descending" class="px-gutter-md py-3 font-label text-label-md text-primary">
+                    <button type="button" data-sort="hp" class="sort-btn inline-flex items-center gap-1 hover:text-primary">
+                      <span data-design-text-token="label-md">Power (hp)</span>
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_downward</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">
+                    <button type="button" data-sort="torque" class="sort-btn inline-flex items-center gap-1 hover:text-primary">
+                      <span data-design-text-token="label-md">Torque (Nm)</span>
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">unfold_more</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">
+                    <button type="button" data-sort="weight" class="sort-btn inline-flex items-center gap-1 hover:text-primary">
+                      <span data-design-text-token="label-md">Weight (kg)</span>
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">unfold_more</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">
+                    <button type="button" data-sort="topSpeed" class="sort-btn inline-flex items-center gap-1 hover:text-primary">
+                      <span data-design-text-token="label-md">Top Speed</span>
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">unfold_more</span>
+                    </button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">
+                    <button type="button" data-sort="ratio" class="sort-btn inline-flex items-center gap-1 hover:text-primary">
+                      <span data-design-text-token="label-md">hp / kg</span>
+                      <span class="material-symbols-outlined text-body-sm" aria-hidden="true">unfold_more</span>
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="telemetry-tbody" class="divide-y divide-outline-variant">
+                <!-- Rows populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bike Detail Modal -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-surface/80 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="bg-surface-container border border-outline-variant rounded-lg max-w-2xl w-full p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div>
+            <span id="modal-arch" class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">998CC · V4</span>
+            <h3 id="modal-title" class="font-headline text-headline-md text-on-surface mt-1" data-design-text-token="headline-md">Bike Title</h3>
+          </div>
+          <!-- COMPONENT: button-icon -->
+          <button id="modal-close" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close detail dialog" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:border-primary">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <img id="modal-img" src alt class="w-full aspect-video object-cover rounded-md">
+        <p id="modal-desc" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md"></p>
+        <div id="modal-specs" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-sm border-t border-outline-variant"></div>
+      </div>
+    </div>
+
+    <!-- Shared Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-low">
+      <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+          ApexMoto · Software Architecture Project · Hosted on AWS
+        </p>
+        <div class="flex items-center gap-gutter-lg">
+          <a href="../landing-page/LandingPage.html" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Overview</a>
+          <a href="../bike-explorer/BikeExplorer.html" class="font-label text-label-md text-on-surface-variant hover:text-primary" data-design-text-token="label-md">Bike Explorer</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="4f3a91c5dce0e7d8===../../images/bike_ducati_v4r.jpg|||9c446004d2bf4963===../../images/bike_bmw_m1000rr.jpg|||e5591e8f3502d735===../../images/bike_aprilia_rsv4.jpg|||16c6b060bf5228c4===../../images/bike_kawasaki_h2r.jpg|||dd86a864c5c303ef===../../images/bike_yamaha_r1m.jpg|||131aede86533ce50===../../images/bike_mv_agusta.jpg">
+    const BIKES = [
+      {
+        id: 'ducati-v4r',
+        name: 'Ducati Panigale V4 R',
+        arch: 'V4',
+        cc: 998,
+        hp: 240.5,
+        torque: 111.3,
+        weight: 172,
+        topSpeed: 318,
+        price: 45495,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCV0uSW1XV1IgoBftpsLp5W1j8ABsJR2bPmvc1u_IoBe6oeuy4fjGK-UwcnSoZ0LptgsJWQRMi32pH4PJQ6OT-nvvrlSAjRwgn-esl2xx5SIA9Qym2DOWITIlp6o1bOGxk8vg-7ZfiJzlhFe3T-9IKxoPdCNLfdi-VHS58LnLYG4VVwWK_d0gW5xkz0wxOaF0peftK_AkAEL4pfz2dpi0bPRRcyjHo3fBUchpLCvhDH-b_WFs4xZUaCkA',
+        summary: 'WSBK homologation Desmosedici Stradale R engine spinning to 16,500 rpm with dry clutch and carbon biplane aero.'
+      },
+      {
+        id: 'bmw-m1000rr',
+        name: 'BMW M 1000 RR',
+        arch: 'Inline-4',
+        cc: 999,
+        hp: 212.0,
+        torque: 113.0,
+        weight: 170,
+        topSpeed: 314,
+        price: 33345,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrBPDdqfYEFxwdrfws4AdCAHqmE5zSTumjzwfNZAt7bdcajtc01k0f2Og3inAUaf12C9xV1mMpmV4DX6DprzRV2i7rrcozZ7w5kJ8PZKDrfvLii6hXs4-lUgOIRYxuZlMsOdJzVvT3yCvchan6P2Z7cl_1cam7hzbBTXI1YTCeFaMM46EVIAszxKbntAxehKW2KVVgKr0xr6gGF6eTjY_WyFPbjHPtxoh53DfjVTeRhm8AtPB7S-o-nPGORl',
+        summary: 'ShiftCam variable intake timing paired with M carbon wheels, M aero winglets, and titanium Akrapovic exhaust.'
+      },
+      {
+        id: 'aprilia-rsv4',
+        name: 'Aprilia RSV4 Factory',
+        arch: 'V4',
+        cc: 1099,
+        hp: 217.0,
+        torque: 125.0,
+        weight: 179,
+        topSpeed: 305,
+        price: 25999,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCum5B9USQdqmNg6YDdTsLCgTc08QzZp6XcSYNBi9f5sISPo8kMozafxutGAok_MiF0AaG6lMb2F5wefpuqDlfUmkXJIH5tqQWV7qmcYL5OI45xZVt7dliTGg3etNrNkxBxfFP4yeYgZojDylcIpAanKRyhF145BbX9d3xT9QS0SOd-3IF1eL_ds0urT85RH6-bX_mN2bhVZt0qHPIKGN8QflqxOvEvTI8tDUOMqB70jwk-SLzUm0RWKUUsSQ',
+        summary: '65-degree V4 chassis benchmark with Ohlins Smart EC 2.0 semi-active suspension and integrated double-wall fairings.'
+      },
+      {
+        id: 'kawasaki-h2r',
+        name: 'Kawasaki Ninja H2R',
+        arch: 'Supercharged',
+        cc: 998,
+        hp: 310.0,
+        torque: 165.0,
+        weight: 216,
+        topSpeed: 380,
+        price: 58100,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrD_oJHxTODFYyGpADZdgqHKl5evsGo6IasrTIpBDMspb2ZdRzkGM8sBBrlv1dobuKj_V-DFW3qxkVE26oEK3LevJEAh9wqEJgu6H2UCOhjmbNiWhxxdytxDWMkEB3eUqmrMvr4at-X5asuNBgv5vowQ9O9J4Qj3sLl--RUHNhcA85NgNfdeDgnJw7C1anwZr0oUmDVH6KfqHElp8cTwFZ6dr5MPRSa9JEE0IBEoVNo40P4EaUQeRvRIpiMq',
+        summary: 'Track-only centrifugal supercharged hypersport producing 310 hp with ram-air and exposed tubular trellis frame.'
+      },
+      {
+        id: 'yamaha-r1m',
+        name: 'Yamaha YZF-R1M',
+        arch: 'Inline-4',
+        cc: 998,
+        hp: 200.0,
+        torque: 113.3,
+        weight: 176,
+        topSpeed: 299,
+        price: 27399,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrDZwEhwcdRF5mE87tab2VRL52tN19JnPBF6BWftQAwSIvHE4W3z2_1foY9go2lxOZxfbMA-KJwXqDbrrmf5gV7uCTD0n_qtopqm8wL-jav59zFuYIPrbL6AgV5NadL5clM9UnmgfzgxXpUQmYLCFgAWm2iDAGv9ubqvK7h6jskeMLfGODC7EoRpH-uVzbhy6XkC632YDpY-noOwxyPrX6rWyjtDY-AozkcouL4WbmKK8g2q7rCWo3TbmMM',
+        summary: 'Crossplane crankshaft CP4 inline-four delivering linear rear-wheel traction with carbon bodywork and Ohlins ERS.'
+      },
+      {
+        id: 'mv-f3-rr',
+        name: 'MV Agusta F3 RR',
+        arch: 'Inline-3',
+        cc: 798,
+        hp: 155.0,
+        torque: 88.0,
+        weight: 165,
+        topSpeed: 269,
+        price: 25500,
+        image: 'https://lh3.googleusercontent.com/aida/ALJJyrCXNrBZLPdohnk4pMRaUwdq2TBXksS_6erMvq7Cy-kp2TvS3QCp5prIrXV4B7eV0Hrl02QLGwYNAbMGKHZid2YSr4AAXHri2i_GI4zblZnkX6qyszgc-Yl78O4Iy8VsT0BwRAfk9tXzTg0J8fy2nHltEm3SCMZfvtcGRvelQOKb4nGFSpIEuWer2F_WugvNX8TAnCsB-i7NB4H5psgQb4zG4Hd3151PFOz3tpDwUOXmL1JXrqMqGhWwUw',
+        summary: 'Counter-rotating crankshaft triple engineered for razor-sharp mid-corner agility and forged aluminum wheels.'
+      }
+    ];
+
+    let state = {
+      search: '',
+      arch: 'All',
+      min210: false,
+      pinned: ['ducati-v4r', 'bmw-m1000rr'],
+      sortKey: 'hp',
+      sortDir: 'desc'
+    };
+
+    function getFilteredBikes() {
+      return BIKES.filter(b => {
+        const matchesSearch = b.name.toLowerCase().includes(state.search.toLowerCase()) ||
+                              b.arch.toLowerCase().includes(state.search.toLowerCase());
+        const matchesArch = state.arch === 'All' || b.arch === state.arch;
+        const matchesPower = !state.min210 || b.hp >= 210;
+        return matchesSearch && matchesArch && matchesPower;
+      }).sort((a, b) => {
+        const valA = state.sortKey === 'ratio' ? a.hp / a.weight : a[state.sortKey];
+        const valB = state.sortKey === 'ratio' ? b.hp / b.weight : b[state.sortKey];
+        if (typeof valA === 'string') {
+          return state.sortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+        }
+        return state.sortDir === 'asc' ? valA - valB : valB - valA;
+      });
+    }
+
+    function renderScatter(bikes) {
+      const container = document.getElementById('scatter-points');
+      const readout = document.getElementById('scatter-hover-readout');
+      container.innerHTML = '';
+
+      bikes.forEach(b => {
+        const x = 56 + ((b.weight - 160) / 65) * 510;
+        const y = 200 - ((b.hp - 140) / 180) * 180;
+        const isPinned = state.pinned.includes(b.id);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer');
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', x.toFixed(1));
+        circle.setAttribute('cy', y.toFixed(1));
+        circle.setAttribute('r', isPinned ? '8' : '6');
+        circle.setAttribute('fill', isPinned ? '#B99549' : '#D7BDE9');
+        circle.setAttribute('stroke', '#171020');
+        circle.setAttribute('stroke-width', '2');
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', (x + 10).toFixed(1));
+        label.setAttribute('y', (y + 4).toFixed(1));
+        label.setAttribute('fill', '#E9E1D5');
+        label.setAttribute('font-family', 'Instrument Sans');
+        label.setAttribute('font-size', '11');
+        label.textContent = b.name.split(' ').slice(0, 2).join(' ');
+
+        g.addEventListener('mouseenter', () => {
+          readout.textContent = `${b.name} · ${b.hp} hp / ${b.weight} kg`;
+        });
+        g.addEventListener('click', () => openModal(b));
+
+        g.appendChild(circle);
+        g.appendChild(label);
+        container.appendChild(g);
+      });
+    }
+
+    function renderArchBars(bikes) {
+      const container = document.getElementById('arch-bars');
+      const groups = {};
+      bikes.forEach(b => {
+        if (!groups[b.arch]) groups[b.arch] = { hp: 0, torque: 0, count: 0 };
+        groups[b.arch].hp += b.hp;
+        groups[b.arch].torque += b.torque;
+        groups[b.arch].count += 1;
+      });
+
+      const entries = Object.entries(groups);
+      if (entries.length === 0) {
+        container.innerHTML = '<p class="font-body text-body-sm text-on-surface-variant">No architectures match the current filters.</p>';
+        return;
+      }
+
+      container.innerHTML = entries.map(([arch, data]) => {
+        const avgHp = (data.hp / data.count).toFixed(0);
+        const avgTq = (data.torque / data.count).toFixed(0);
+        const hpPct = Math.min(100, (avgHp / 320) * 100).toFixed(1);
+        const tqPct = Math.min(100, (avgTq / 200) * 100).toFixed(1);
+        return `
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">${arch}</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">${avgHp} hp · ${avgTq} Nm</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-container-low overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: ${hpPct}%"></div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container-low overflow-hidden">
+              <div class="h-full bg-secondary rounded-full" style="width: ${tqPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCatalog(bikes) {
+      const grid = document.getElementById('catalog-grid');
+      if (bikes.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-surface-container border border-outline-variant rounded-md p-gutter-xl text-center">
+            <p class="font-headline text-headline-sm text-on-surface">No motorcycles match your filters</p>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">Try clearing the search query or selecting All Architectures.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = bikes.map(b => {
+        const isPinned = state.pinned.includes(b.id);
+        const ratio = (b.hp / b.weight).toFixed(2);
+        return `
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="h-full bg-surface-container border border-primary ${isPinned ? 'ring-1 ring-primary' : ''} rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change"
+          >
+            <div class="flex flex-col gap-gutter-md">
+              <img src="${b.image}" alt="${b.name}" class="w-full aspect-[4/3] object-cover rounded">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">${b.name}</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">${b.cc}cc · ${b.arch}</p>
+                </div>
+                <span class="font-mono text-mono-sm text-primary bg-primary-container px-gutter-sm py-1 rounded-sm tabular-nums" data-design-text-token="mono-sm">${b.hp} hp</span>
+              </header>
+              <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <div>
+                  <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Weight</p>
+                  <p class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">${b.weight} kg</p>
+                </div>
+                <div>
+                  <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">hp/kg</p>
+                  <p class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">${ratio}</p>
+                </div>
+                <div>
+                  <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Top Speed</p>
+                  <p class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">${b.topSpeed} km/h</p>
+                </div>
+              </div>
+            </div>
+            <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <button type="button" onclick="openModalById('${b.id}')" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Inspect Specs</span>
+              </button>
+              <button
+                type="button"
+                onclick="togglePin('${b.id}')"
+                class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded ${isPinned ? 'bg-primary text-on-primary' : 'bg-surface-container-high border border-outline-variant text-on-surface hover:border-primary'} font-label text-label-md transition-colors duration-state-change"
+              >
+                <span data-design-text-token="label-md">${isPinned ? 'Pinned' : 'Add to Compare'}</span>
+              </button>
+            </footer>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderCompare() {
+      const pills = document.getElementById('compare-pills');
+      const cards = document.getElementById('compare-cards');
+      const headerLabel = document.getElementById('header-compare-label');
+
+      headerLabel.textContent = `Compare (${state.pinned.length})`;
+      const selected = state.pinned.map(id => BIKES.find(b => b.id === id)).filter(Boolean);
+
+      pills.innerHTML = selected.map(b => `
+        <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md">
+          <span data-design-text-token="label-md">${b.name}</span>
+          <button type="button" onclick="togglePin('${b.id}')" aria-label="Remove ${b.name}" class="inline-flex items-center justify-center rounded-full hover:text-primary">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">close</span>
+          </button>
+        </span>
+      `).join('');
+
+      if (selected.length === 0) {
+        cards.innerHTML = '<p class="col-span-full font-body text-body-md text-on-surface-variant">Select up to 3 motorcycles above to compare their telemetry side by side.</p>';
+        return;
+      }
+
+      const maxHp = Math.max(...selected.map(b => b.hp));
+      const minWt = Math.min(...selected.map(b => b.weight));
+      const maxSpd = Math.max(...selected.map(b => b.topSpeed));
+
+      cards.innerHTML = selected.map(b => `
+        <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">${b.name}</h3>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">${b.arch}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Power</p>
+              <p class="font-mono text-mono-md ${b.hp === maxHp ? 'text-primary' : 'text-on-surface'} tabular-nums" data-design-text-token="mono-md">${b.hp} hp</p>
+            </div>
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Weight</p>
+              <p class="font-mono text-mono-md ${b.weight === minWt ? 'text-primary' : 'text-on-surface'} tabular-nums" data-design-text-token="mono-md">${b.weight} kg</p>
+            </div>
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Top Speed</p>
+              <p class="font-mono text-mono-md ${b.topSpeed === maxSpd ? 'text-primary' : 'text-on-surface'} tabular-nums" data-design-text-token="mono-md">${b.topSpeed} km/h</p>
+            </div>
+            <div>
+              <p class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">MSRP</p>
+              <p class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$${b.price.toLocaleString()}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTable(bikes) {
+      const tbody = document.getElementById('telemetry-tbody');
+      tbody.innerHTML = bikes.map(b => {
+        const ratio = (b.hp / b.weight).toFixed(2);
+        return `
+          <tr class="hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer" onclick="openModalById('${b.id}')">
+            <td class="px-gutter-md py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md">${b.name}</span></td>
+            <td class="px-gutter-md py-3 font-mono text-mono-sm text-on-surface-variant"><span data-design-text-token="mono-sm">${b.arch}</span></td>
+            <td class="px-gutter-md py-3 font-mono text-mono-md text-primary tabular-nums"><span data-design-text-token="mono-md">${b.hp.toFixed(1)}</span></td>
+            <td class="px-gutter-md py-3 font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">${b.torque.toFixed(1)}</span></td>
+            <td class="px-gutter-md py-3 font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">${b.weight}</span></td>
+            <td class="px-gutter-md py-3 font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">${b.topSpeed} km/h</span></td>
+            <td class="px-gutter-md py-3 font-mono text-mono-md text-primary tabular-nums"><span data-design-text-token="mono-md">${ratio}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateAll() {
+      const bikes = getFilteredBikes();
+      document.getElementById('result-count').textContent = `Showing ${bikes.length} of ${BIKES.length} bikes`;
+      renderScatter(bikes);
+      renderArchBars(bikes);
+      renderCatalog(bikes);
+      renderCompare();
+      renderTable(bikes);
+    }
+
+    window.togglePin = function(id) {
+      if (state.pinned.includes(id)) {
+        state.pinned = state.pinned.filter(x => x !== id);
+      } else {
+        if (state.pinned.length >= 3) state.pinned.shift();
+        state.pinned.push(id);
+      }
+      updateAll();
+    };
+
+    window.openModalById = function(id) {
+      const b = BIKES.find(x => x.id === id);
+      if (b) openModal(b);
+    };
+
+    function openModal(b) {
+      document.getElementById('modal-arch').textContent = `${b.cc}CC · ${b.arch.toUpperCase()}`;
+      document.getElementById('modal-title').textContent = b.name;
+      document.getElementById('modal-img').src = b.image;
+      document.getElementById('modal-img').alt = b.name;
+      document.getElementById('modal-desc').textContent = b.summary;
+      document.getElementById('modal-specs').innerHTML = `
+        <div><p class="font-label text-label-md text-on-surface-variant">Peak Power</p><p class="font-mono text-mono-md text-primary tabular-nums">${b.hp} hp</p></div>
+        <div><p class="font-label text-label-md text-on-surface-variant">Torque</p><p class="font-mono text-mono-md text-on-surface tabular-nums">${b.torque} Nm</p></div>
+        <div><p class="font-label text-label-md text-on-surface-variant">Weight</p><p class="font-mono text-mono-md text-on-surface tabular-nums">${b.weight} kg</p></div>
+        <div><p class="font-label text-label-md text-on-surface-variant">Top Speed</p><p class="font-mono text-mono-md text-on-surface tabular-nums">${b.topSpeed} km/h</p></div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('detail-modal').classList.add('hidden');
+    });
+
+    document.getElementById('bike-search').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      updateAll();
+    });
+
+    document.querySelectorAll('.arch-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.arch = btn.dataset.arch;
+        document.querySelectorAll('.arch-chip').forEach(c => {
+          const active = c.dataset.arch === state.arch;
+          c.setAttribute('aria-pressed', active ? 'true' : 'false');
+          c.className = active
+            ? 'arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change'
+            : 'arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change';
+        });
+        updateAll();
+      });
+    });
+
+    document.getElementById('power-toggle').addEventListener('click', (e) => {
+      state.min210 = !state.min210;
+      const btn = e.currentTarget;
+      btn.setAttribute('aria-pressed', state.min210 ? 'true' : 'false');
+      btn.className = state.min210
+        ? 'inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change'
+        : 'inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change';
+      updateAll();
+    });
+
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      state.search = '';
+      state.arch = 'All';
+      state.min210 = false;
+      document.getElementById('bike-search').value = '';
+      document.querySelectorAll('.arch-chip').forEach(c => {
+        const active = c.dataset.arch === 'All';
+        c.setAttribute('aria-pressed', active ? 'true' : 'false');
+        c.className = active
+          ? 'arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change'
+          : 'arch-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change';
+      });
+      const pt = document.getElementById('power-toggle');
+      pt.setAttribute('aria-pressed', 'false');
+      pt.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-md hover:border-primary hover:text-on-surface transition-colors duration-state-change';
+      updateAll();
+    });
+
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.sort;
+        if (state.sortKey === key) {
+          state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          state.sortKey = key;
+          state.sortDir = 'desc';
+        }
+        updateAll();
+      });
+    });
+
+    updateAll();
+  </script>
+
+
+</body></html>
